@@ -244,7 +244,7 @@ var level = new LevelData();
     player.Spawn(level.PlayerSpawnPx);
     var stats = new PlayerStats();
     var input = new InputState();
-    using var audio = new AudioSynthesizer();
+    using var audio = new AudioSynthesizer(headless: true);
     var particles = new List<Particle>();
 
     // Settle onto ground
@@ -265,6 +265,76 @@ var level = new LevelData();
     Assert(InputState.IsJumpKey(Keys.Z), "Z key must trigger jump");
     Assert(Enum.IsDefined(typeof(GameScreenState), GameScreenState.MainMenu), "MainMenu screen state must exist");
     Assert(Enum.IsDefined(typeof(GameScreenState), GameScreenState.HowToPlay), "HowToPlay screen state must exist");
+}
+
+// 6. Verify SpeedrunBot completes a full climb from spawn to Sky Escape Gate
+{
+    level.ResetCoins();
+    var botPlayer = new Player();
+    botPlayer.Spawn(level.PlayerSpawnPx);
+    var botStats = new PlayerStats();
+    var botInput = new InputState();
+    var bot = new SpeedrunBot();
+    bot.Reset();
+    using var audio = new AudioSynthesizer(headless: true);
+    audio.Muted = true;
+    var particles = new List<Particle>();
+    var shop = new ShopOverlay();
+
+    const float dt = 1f / 60f;
+    const int maxSteps = 120 * 60; // 120 seconds simulated cap
+    double simTime = 0.0;
+    bool inShop = false;
+    bool botWon = false;
+
+    for (int step = 0; step < maxSteps; step++)
+    {
+        if (inShop)
+        {
+            botInput.ApplyBotOverride(bot.UpdateShop(botStats));
+            if (shop.Update(dt, botInput, botStats, audio, 1280, 800))
+            {
+                inShop = false;
+            }
+            continue;
+        }
+
+        simTime += dt;
+        botInput.ApplyBotOverride(bot.Update(dt, botPlayer, botStats, level));
+        if (botInput.ShopTogglePressed)
+        {
+            shop.ResetSelection();
+            inShop = true;
+            continue;
+        }
+
+        botPlayer.Update(dt, botInput, botStats, level, audio, particles);
+
+        Rectangle pBox = botPlayer.Hitbox;
+        pBox.Inflate(3, 3);
+        foreach (CoinSpawn coin in level.Coins)
+        {
+            if (coin.Collected) continue;
+            var cBox = new Rectangle((int)(coin.Position.X - 6), (int)(coin.Position.Y - 6), 12, 12);
+            if (pBox.Intersects(cBox))
+            {
+                coin.Collected = true;
+                botStats.Coins += coin.Value;
+                botStats.TotalCoinsCollected += coin.Value;
+            }
+        }
+
+        if (botPlayer.Hitbox.Intersects(level.GoalTriggerPx))
+        {
+            botWon = true;
+            break;
+        }
+    }
+
+    Console.WriteLine($"Bot run: won={botWon}, time={simTime:0.00}s, pos=({botPlayer.Position.X:0},{botPlayer.Position.Y:0}), " +
+                      $"stats=({botStats.SpeedLevel},{botStats.JumpHeightLevel},{botStats.JumpDurationLevel}), " +
+                      $"coins={botStats.TotalCoinsCollected}, status={bot.StatusText}");
+    Assert(botWon, $"SpeedrunBot must reach the Sky Escape Gate within 120s (ended at y={botPlayer.Position.Y:0}, status={bot.StatusText})");
 }
 
 if (failures > 0)

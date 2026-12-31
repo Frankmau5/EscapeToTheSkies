@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RollForward>Major</RollForward>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -10,5 +10,24 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EscapeToTheSkies\EscapeToTheSkies.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\native\osx\libSDL3.0.dylib" Condition="Exists('..\native\osx\libSDL3.0.dylib')">
+      <Link>libSDL3.0.dylib</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\native\osx\libFNA3D.0.dylib" Condition="Exists('..\native\osx\libFNA3D.0.dylib')">
+      <Link>libFNA3D.0.dylib</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\native\osx\libFAudio.0.dylib" Condition="Exists('..\native\osx\libFAudio.0.dylib')">
+      <Link>libFAudio.0.dylib</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\native\osx\libtheorafile.dylib" Condition="Exists('..\native\osx\libtheorafile.dylib')">
+      <Link>libtheorafile.dylib</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 </Project>

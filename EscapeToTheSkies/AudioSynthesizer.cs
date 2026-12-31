@@ -21,8 +21,13 @@ public sealed class AudioSynthesizer : IDisposable
 
     public bool Muted { get; set; }
 
-    public AudioSynthesizer()
+    public AudioSynthesizer(bool headless = false)
     {
+        if (headless)
+        {
+            _audioReady = false;
+            return;
+        }
         try
         {
             _jump = BuildSweep(0.11f, 240f, 520f, 0.24f, WaveKind.Triangle);

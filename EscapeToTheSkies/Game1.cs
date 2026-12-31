@@ -55,6 +55,8 @@ public sealed class EscapeToTheSkiesGame : Game
     private int _victoryIndex;
     private bool _isFullscreen;
 
+    private readonly SpeedrunBot _bot = new();
+    private bool _botEnabled;
     private readonly bool _smokeTest;
     private readonly string? _captureDir;
     private RenderTarget2D? _captureTarget;
@@ -62,10 +64,11 @@ public sealed class EscapeToTheSkiesGame : Game
     private int _captureStep;
     private const float FixedDt = 1f / 60f;
 
-    public EscapeToTheSkiesGame(bool smokeTest = false, string? captureDir = null)
+    public EscapeToTheSkiesGame(bool smokeTest = false, string? captureDir = null, bool botEnabled = false)
     {
         _smokeTest = smokeTest;
         _captureDir = captureDir;
+        _botEnabled = botEnabled;
         _graphics = new GraphicsDeviceManager(this);
         _graphics.PreferredBackBufferWidth = UiW;
         _graphics.PreferredBackBufferHeight = UiH;
@@ -89,7 +92,7 @@ public sealed class EscapeToTheSkiesGame : Game
         _background = new BackgroundRenderer();
         _save = SaveManager.Load();
 
-        ResetRun(startPlaying: false);
+        ResetRun(startPlaying: _botEnabled);
     }
 
     protected override void LoadContent()
@@ -129,6 +132,7 @@ public sealed class EscapeToTheSkiesGame : Game
         _newRecordThisRun = false;
         _pauseIndex = 0;
         _victoryIndex = 0;
+        _bot.Reset();
 
         _cameraPos = ComputeTargetCamera(_player.Position);
         _screen = startPlaying ? GameScreenState.Playing : GameScreenState.MainMenu;
@@ -192,6 +196,17 @@ public sealed class EscapeToTheSkiesGame : Game
             ToggleFullscreen();
         }
 
+        if (_input.IsKeyJustPressed(Keys.OemOpenBrackets))
+        {
+            _botEnabled = !_botEnabled;
+            _bot.Reset();
+            _audio.PlayMenuMove();
+            if (_botEnabled && _screen == GameScreenState.MainMenu)
+            {
+                ResetRun(startPlaying: true);
+            }
+        }
+
         if (_shakeTimer > 0f)
         {
             _shakeTimer = MathF.Max(0f, _shakeTimer - dt);
@@ -207,6 +222,10 @@ public sealed class EscapeToTheSkiesGame : Game
                 break;
             case GameScreenState.Shop:
                 // Speedrun timer is paused while the shop overlay is open
+                if (_botEnabled)
+                {
+                    _input.ApplyBotOverride(_bot.UpdateShop(_stats));
+                }
                 if (_shop.Update(dt, _input, _stats, _audio, UiW, UiH))
                 {
                     _screen = GameScreenState.Playing;
@@ -342,6 +361,19 @@ public sealed class EscapeToTheSkiesGame : Game
         {
             _physicsAccum -= FixedDt;
             steps++;
+
+            if (_botEnabled)
+            {
+                BotInputFrame botInput = _bot.Update(FixedDt, _player, _stats, _level);
+                _input.ApplyBotOverride(botInput);
+                if (_input.ShopTogglePressed)
+                {
+                    _shop.ResetSelection();
+                    _audio.PlayShopOpen();
+                    _screen = GameScreenState.Shop;
+                    return;
+                }
+            }
 
             _player.Update(FixedDt, _input, _stats, _level, _audio, _particles);
             CheckCoins();
@@ -993,6 +1025,13 @@ public sealed class EscapeToTheSkiesGame : Game
         string bestStr = _save.BestTimeSeconds.HasValue ? SaveManager.FormatTime(_save.BestTimeSeconds.Value) : "--:--.--";
         _font.DrawString(_spriteBatch, $"BEST {bestStr}", new Vector2(36, 62), new Color(255, 222, 96), 2);
         _font.DrawString(_spriteBatch, $"{zoneName} ({pct}%)", new Vector2(36, 88), new Color(142, 224, 250), 2);
+
+        if (_botEnabled)
+        {
+            ShopOverlay.DrawBox(_spriteBatch, _textures.WhitePixel, 424, 18, 496, 40,
+                new Color(14, 26, 36, 220), new Color(108, 242, 186), 2);
+            _font.DrawString(_spriteBatch, $"BOT ON ([) | {_bot.StatusText}", new Vector2(440, 30), new Color(128, 250, 198), 2);
+        }
 
         // Top-Right Coins + Shop Trigger Prompt
         bool anyAffordable = _stats.CanAfford(StatType.Speed)

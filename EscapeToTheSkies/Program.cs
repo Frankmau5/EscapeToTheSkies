@@ -15,5 +15,6 @@ for (int i = 0; i < args.Length; i++)
 }
 
 bool smokeTest = args.Contains("--smoke-test");
-using var game = new EscapeToTheSkiesGame(smokeTest, captureDir);
+bool botEnabled = args.Contains("--bot");
+using var game = new EscapeToTheSkiesGame(smokeTest, captureDir, botEnabled);
 game.Run();

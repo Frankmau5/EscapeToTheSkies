@@ -3,6 +3,17 @@ using Microsoft.Xna.Framework.Input;
 
 namespace EscapeToTheSkies;
 
+public readonly record struct BotInputFrame(
+    float MoveX,
+    float MoveY,
+    bool JumpPressed,
+    bool JumpHeld,
+    bool JumpReleased,
+    bool ShopTogglePressed = false,
+    bool ConfirmPressed = false,
+    int MenuMoveY = 0
+);
+
 public sealed class InputState
 {
     private KeyboardState _prevKeys;
@@ -178,6 +189,18 @@ public sealed class InputState
             _prevKeys.IsKeyDown(Keys.D);
 
         MenuMoveX = (rightNow && !rightPrev ? 1 : 0) - (leftNow && !leftPrev ? 1 : 0);
+    }
+
+    public void ApplyBotOverride(BotInputFrame frame)
+    {
+        MoveX = Math.Clamp(frame.MoveX, -1f, 1f);
+        MoveY = Math.Clamp(frame.MoveY, -1f, 1f);
+        JumpPressed = frame.JumpPressed;
+        JumpHeld = frame.JumpHeld;
+        JumpReleased = frame.JumpReleased;
+        ShopTogglePressed = frame.ShopTogglePressed;
+        ConfirmPressed = frame.ConfirmPressed;
+        MenuMoveY = frame.MenuMoveY;
     }
 
     public static bool IsJumpKey(Keys key) => key is Keys.Space or Keys.Z or Keys.K;
