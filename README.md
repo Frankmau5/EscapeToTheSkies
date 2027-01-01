@@ -35,9 +35,9 @@ A Steam Deck & macOS vertical speedrun platformer built with **XNA / FNA** (`.NE
 | **Move / Menu Navigate** | Left Stick or D-Pad | `A` / `D` / Arrows (`W`/`S` in menus) | `A` / `D` / Arrows (`W`/`S` in menus) |
 | **Jump / Hold Lift / Confirm** | `A` Button | `Space` / `Z` / `K` *(Up does NOT jump)* | `Space` / `J` *(Up does NOT jump)* |
 | **Drop Through Thin Ledge** | `Down + A` | `S / Down + Space` | `S / Down + Space / J` |
-| **Open / Close Shop *(Timer Paused)*** | `Y` Button | `Tab` / `E` / `I` | `E` / `B` *(or click HUD)* |
+| **Open / Close Shop *(Timer Paused)*** | `Y` Button | `Tab` / `E` / `I` | `P` *(or click HUD)* |
 | **How To Play *(Timer Paused)*** | `X` Button | `H` / `F1` | `H` *(or click HUD)* |
-| **Pause Menu** | `Menu` (`Start`) | `Esc` / `P` | `P` *(avoids exiting fullscreen)* |
+| **Pause Menu** | `Menu` (`Start`) | `Esc` / `P` | `M` *(avoids exiting fullscreen)* |
 | **Quick Restart Run** | `View` (`Back`) | `R` | `R` *(or click HUD)* |
 | **Toggle Fullscreen** | Main/Pause Menu | `F11` / `Alt+Enter` | `F11` / Menu |
 | **Toggle Speedrun AI Bot** | — | `[` *(or `--bot` flag)* | — |

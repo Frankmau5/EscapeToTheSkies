@@ -780,9 +780,9 @@
     prevSnap.dropTouch = touchState.drop;
 
     // Browser-safe action keys avoiding Tab/Esc iframe conflicts
-    const currShop = btn(3) || keysDown.has("KeyE") || keysDown.has("KeyB");
+    const currShop = btn(3) || keysDown.has("KeyP");
     const currHelp = btn(2) || keysDown.has("KeyH");
-    const currPause = btn(9) || keysDown.has("KeyP");
+    const currPause = btn(9) || keysDown.has("KeyM");
     const currConfirm = btn(0) || keysDown.has("Enter") || keysDown.has("Space") || keysDown.has("KeyJ");
     const currBack = btn(1) || keysDown.has("Backspace") || keysDown.has("Escape");
     const currRestart = btn(8) || keysDown.has("KeyR");
@@ -1538,14 +1538,14 @@
     // Clickable Pause badge inside top-left HUD box
     drawBox(ctx, HUD_TOP_PAUSE_RECT.x, HUD_TOP_PAUSE_RECT.y, HUD_TOP_PAUSE_RECT.w, HUD_TOP_PAUSE_RECT.h,
       "rgba(26,34,54,0.92)", "#88a8dc", 2);
-    drawCenteredText(ctx, "[P] PAUSE", HUD_TOP_PAUSE_RECT.x + HUD_TOP_PAUSE_RECT.w / 2, HUD_TOP_PAUSE_RECT.y + 7, "#dce8fa", 2);
+    drawCenteredText(ctx, "[M] PAUSE", HUD_TOP_PAUSE_RECT.x + HUD_TOP_PAUSE_RECT.w / 2, HUD_TOP_PAUSE_RECT.y + 7, "#dce8fa", 2);
 
     const anyAff = stats.canAfford(0) || stats.canAfford(1) || stats.canAfford(2);
     const sBorder = anyAff ? (Math.sin(elapsedVisual * 7) > 0 ? "#ffffff" : "#f8c444") : "#5c769e";
     drawBox(ctx, HUD_TOP_SHOP_RECT.x, HUD_TOP_SHOP_RECT.y, HUD_TOP_SHOP_RECT.w, HUD_TOP_SHOP_RECT.h, "rgba(14,16,28,0.78)", sBorder, 2);
     drawText(ctx, `COINS: ${stats.coins}`, UI_W - 314, 30, "#ffe262", 3);
-    drawDeckBadge(ctx, "E/B", UI_W - 314, 62, "#fcce48", 2);
-    drawText(ctx, anyAff ? "UPGRADE READY!" : "OPEN SHOP (Y)", UI_W - 244, 66, anyAff ? "#92faa2" : "#c4d4e8", 2);
+    drawDeckBadge(ctx, "P", UI_W - 314, 62, "#fcce48", 2);
+    drawText(ctx, anyAff ? "UPGRADE READY!" : "OPEN SHOP (Y)", UI_W - 314 + measureBadgeWidth("P", 2) + 14, 66, anyAff ? "#92faa2" : "#c4d4e8", 2);
 
     // Bottom-Left Mini Stat Readout
     drawBox(ctx, 20, UI_H - 54, 354, 38, "rgba(14,16,28,0.80)", "#46587c", 2);
@@ -1564,9 +1564,9 @@
       drawBox(ctx, r.x, r.y, r.w, r.h, hovered ? "#263a5a" : "#182034", hovered ? "#ffffff" : borderCol, 2);
       drawCenteredText(ctx, label, r.x + r.w / 2, r.y + 8, textCol, 2);
     };
-    drawActionBtn(HUD_BTN_SHOP_RECT, "E/B:SHOP", "#fcce48", "#ffe488");
+    drawActionBtn(HUD_BTN_SHOP_RECT, "P:SHOP", "#fcce48", "#ffe488");
     drawActionBtn(HUD_BTN_HELP_RECT, "H:HELP", "#6cc6ff", "#bfe4ff");
-    drawActionBtn(HUD_BTN_PAUSE_RECT, "P:PAUSE", "#c4b0f8", "#e2d8ff");
+    drawActionBtn(HUD_BTN_PAUSE_RECT, "M:PAUSE", "#c4b0f8", "#e2d8ff");
     drawActionBtn(HUD_BTN_RESET_RECT, "R:RESET", "#ff9c88", "#ffd0c4");
 
     // Right altitude gauge
@@ -1681,7 +1681,7 @@
     drawText(ctx, "Select", fx, footY + 4, "#ffffff", 2); fx += 104;
     drawDeckBadge(ctx, "SPC/J/A", fx, footY, "#60e080", 2); fx += measureBadgeWidth("SPC/J/A", 2) + 10;
     drawText(ctx, "Upgrade", fx, footY + 4, "#ffffff", 2); fx += 126;
-    drawDeckBadge(ctx, "E/B/Y", fx, footY, "#fcce48", 2); fx += measureBadgeWidth("E/B/Y", 2) + 10;
+    drawDeckBadge(ctx, "P/Y", fx, footY, "#fcce48", 2); fx += measureBadgeWidth("P/Y", 2) + 10;
     drawText(ctx, "Resume (Click)", fx, footY + 4, "#ffffff", 2);
   }
 
@@ -1705,9 +1705,9 @@
     const lines = [
       ["A/D / ARROWS", "Move Left & Right (Up does not jump)", "L-STICK/DPAD", "#accef4"],
       ["SPACE / J", "Jump (Hold for lift; S/Down+Jump drops)", "A BUTTON", "#60e080"],
-      ["E / B", "Open/Close Shop (Timer Paused)", "Y BUTTON", "#fcce48"],
+      ["P", "Open/Close Shop (Timer Paused)", "Y BUTTON", "#fcce48"],
       ["H", "How To Play (Timer Paused)", "X BUTTON", "#6cc6ff"],
-      ["P / R", "Pause Menu  /  Quick Restart Run", "MENU / VIEW", "#c4b0f8"],
+      ["M / R", "Pause Menu  /  Quick Restart Run", "MENU / VIEW", "#c4b0f8"],
     ];
     lines.forEach(([k, d, b, c], idx) => {
       const y = py + 234 + idx * 34;
@@ -1749,7 +1749,7 @@
       if (sel) drawBox(ctx, r.x, r.y, r.w, r.h, "#26365c", "#7adcff", 2);
       drawCenteredText(ctx, items[i], UI_W / 2, r.y + 10, sel ? "#94eeff" : "#ffffff", 2);
     }
-    drawCenteredText(ctx, "[ENTER / A] SELECT   |   [P / B] RESUME", UI_W / 2, by + boxH - 34, "#a8bcd6", 2);
+    drawCenteredText(ctx, "[ENTER / A] SELECT   |   [M / B] RESUME", UI_W / 2, by + boxH - 34, "#a8bcd6", 2);
   }
 
   function drawVictory() {
